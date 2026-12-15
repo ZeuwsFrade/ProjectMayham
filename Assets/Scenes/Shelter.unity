@@ -1144,10 +1144,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 321753902}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 954064817}
+  m_Script: {fileID: 11500000, guid: 615fbac2ff1f4402a3ac253aee8502c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Shelter.ShelterModuleSlot
-  slotId: Slot1
+  slotId: Slot2
   available: []
 --- !u!212 &321753905
 SpriteRenderer:
@@ -8332,21 +8332,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 940245249}
   m_CullTransparentMesh: 1
---- !u!115 &954064817
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: ShelterModuleSlot
-  m_Namespace: ProjectMayham.Shelter
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &1003451528
 GameObject:
   m_ObjectHideFlags: 0
@@ -8424,7 +8409,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1007497241}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 954064817}
+  m_Script: {fileID: 11500000, guid: 615fbac2ff1f4402a3ac253aee8502c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Shelter.ShelterModuleSlot
   slotId: Slot1
@@ -11697,7 +11682,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1777917676}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 954064817}
+  m_Script: {fileID: 11500000, guid: 615fbac2ff1f4402a3ac253aee8502c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Shelter.ShelterModuleSlot
   slotId: Slot4
@@ -13214,7 +13199,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2062407604}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 954064817}
+  m_Script: {fileID: 11500000, guid: 615fbac2ff1f4402a3ac253aee8502c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Shelter.ShelterModuleSlot
   slotId: Slot3

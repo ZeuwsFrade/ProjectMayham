@@ -30,6 +30,16 @@ namespace ProjectMayham.UI
 
         private Image locked;
 
+        private void Start()
+        {
+            if (!FieldHUD.AppliesTo(gameObject.scene)) return;
+            var group = GetComponent<CanvasGroup>();
+            if (group == null) group = gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.interactable = group.blocksRaycasts = false;
+            enabled = false;
+        }
+
         private void OnEnable()
         {
             if (stats == null) return;

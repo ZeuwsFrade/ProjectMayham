@@ -216,6 +216,7 @@ namespace ProjectMayham.Level
             PlaceWallMaps(root.transform, slots, exitDice);
             // A blueprint changes nothing else either: it goes into a container that is filled already.
             PlaceBlueprint(new System.Random(seed ^ BlueprintSalt));
+            PlaceStartingPaperclip(root.transform);
 
             string summary = string.Join(", ", rooms.Select(r => $"{r.Slot.name}={RoomSizes.Title(r.Kind)} ({r.Zone})"));
             Debug.Log($"Raid seed {seed}: {summary}; barricades: {barricades.Count}; holes: {holes.Count}; "
@@ -421,7 +422,7 @@ namespace ProjectMayham.Level
 
             foreach (var demand in wanted.Where(d => d.Hidden).ToList())
             {
-                var fitting = found.Where(c => c.CanHide(demand.Item, demand.Count)).ToList();
+                var fitting = found.Where(c => !c.IsLocked && c.CanHide(demand.Item, demand.Count)).ToList();
                 if (fitting.Count == 0)
                 {
                     Debug.LogWarning($"RaidGenerator: no container of {room.name} takes {demand.Item.Id}, it is put on the floor.", room);
@@ -869,6 +870,25 @@ namespace ProjectMayham.Level
             }
         }
 
+        private void PlaceStartingPaperclip(Transform root)
+        {
+            if (!containers.Any(c => c.IsLocked)) return;
+            var pick = ItemDatabase.Find(LootContainer.LockpickId);
+            if (pick == null) return;
+
+            // Prefer a nearby walkable tile. Start markers also work in narrow corridors.
+            var startTile = CellOf(SpawnPoint);
+            var position = SpawnPoint;
+            foreach (var offset in new[] { Vector3Int.right, Vector3Int.up, Vector3Int.left, Vector3Int.down })
+            {
+                var cell = startTile + offset;
+                if (!floorMap.HasTile(cell) || wallMap.HasTile(cell)) continue;
+                position = floorMap.GetCellCenterWorld(cell);
+                break;
+            }
+            SpawnItem(pick, 1, position, root);
+        }
+
         // One blueprint a raid at most, now and then: hidden in a container it fits, found when searching.
         private void PlaceBlueprint(System.Random dice)
         {
@@ -876,7 +896,8 @@ namespace ProjectMayham.Level
             if (module == null) return;
 
             var item = module.BlueprintItem;
-            var fitting = containers.Where(c => ZoneAt(c.transform.position) != RaidZone.Entry && c.CanHide(item, 1)).ToList();
+            var fitting = containers.Where(c => !c.IsLocked && ZoneAt(c.transform.position) != RaidZone.Entry
+                && c.CanHide(item, 1)).ToList();
             if (fitting.Count == 0)
             {
                 Debug.LogWarning($"RaidGenerator: no container takes the blueprint {item.Id}.", this);

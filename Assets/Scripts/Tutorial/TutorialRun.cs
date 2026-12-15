@@ -17,10 +17,11 @@ namespace ProjectMayham.Tutorial
         private const float StartNature = 0.45f;
 
         /// <summary>The stage the tutorial starts at when its scene loads: 0, 1 or 2.</summary>
-        public static int Checkpoint { get; set; }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => Checkpoint = 0;
+        public static int Checkpoint
+        {
+            get => Mathf.Max(0, GameSession.Data.tutorialStage - 1);
+            set => GameSession.Data.tutorialStage = value + 1;
+        }
 
         /// <summary>A new game that begins with the tutorial.</summary>
         public static void Begin()
@@ -29,8 +30,8 @@ namespace ProjectMayham.Tutorial
             var data = GameSession.Data;
             data.health = StartHealth;
             data.needs = new NeedsData { hunger = StartHunger, thirst = StartThirst, nature = StartNature };
-            GameSession.Save();
             Checkpoint = 0;
+            GameSession.Save();
             SceneLoader.Load(SceneLoader.Tutorial, "Обучение", save: false);
         }
 
@@ -40,7 +41,7 @@ namespace ProjectMayham.Tutorial
         /// <summary>The tutorial is over (done or skipped): the real game starts in the shelter, with what the player carries.</summary>
         public static void Finish()
         {
-            Checkpoint = 0;
+            GameSession.Data.tutorialStage = 0;
             SceneLoader.Load(SceneLoader.Shelter, "Убежище");
         }
     }

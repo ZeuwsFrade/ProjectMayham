@@ -2,6 +2,7 @@ using ProjectMayham.AI;
 using ProjectMayham.Combat;
 using ProjectMayham.Core;
 using ProjectMayham.Player;
+using ProjectMayham.UI;
 using ProjectMayham.World;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -31,11 +32,14 @@ namespace ProjectMayham.Audio
         private AudioSource ambience;
         private AudioSource playerEffects;
         private AudioSource breathing;
+        private AudioSource playerFoley;
         private PlayerStats player;
         private PlayerController controller;
         private int activeMusic;
         private int configuredScene = int.MinValue;
         private bool raid;
+        private bool field;
+        private int obstacleMask;
         private int raidTheme;
         private float nextRaidCheck;
         private float recentFightUntil;
@@ -67,6 +71,9 @@ namespace ProjectMayham.Audio
             ambience = CreateSource("Shelter ambience", clips.musicBus);
             playerEffects = CreateSource("Player hurt", clips.effectsBus);
             breathing = CreateSource("Player breathing", clips.effectsBus);
+            playerFoley = CreateSource("Player foley", clips.effectsBus);
+            breathing.volume = 0f;
+            obstacleMask = LayerMask.GetMask("Obstacle", "Window");
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(MasterVolumeKey, 1f));
             SceneManager.activeSceneChanged += OnSceneChanged;
             CombatEvents.HitLanded += OnHitLanded;
@@ -115,6 +122,7 @@ namespace ProjectMayham.Audio
             if (configuredScene == scene.handle) return;
             configuredScene = scene.handle;
             raid = scene.name == SceneLoader.Raid || scene.name == "CombatTest";
+            field = FieldHUD.AppliesTo(scene);
             raidTheme = -1;
             nextRaidCheck = 0f;
             recentFightUntil = 0f;
@@ -123,6 +131,7 @@ namespace ProjectMayham.Audio
             controller = null;
             playerEffects.Stop();
             breathing.Stop();
+            playerFoley.Stop();
             ambience.Stop();
             if (scene.name == SceneLoader.MainMenu)
                 SetMusic(Pick(clips.menuThemes));
@@ -158,10 +167,21 @@ namespace ProjectMayham.Audio
 
         private void LateUpdate()
         {
+            if (field && player == null) player = FindFirstObjectByType<PlayerStats>();
             if (player == null || player.IsDead)
             {
                 breathing.Stop();
                 sprintCost = 0f;
+                return;
+            }
+
+            if (field)
+            {
+                bool strained = player.IsShortOfBreath && !ModalState.IsPaused && !SceneLoader.IsLoading;
+                float volume = strained ? player.IsExhausted ? 0.58f : 0.42f : 0f;
+                breathing.volume = Mathf.MoveTowards(breathing.volume, volume, Time.unscaledDeltaTime * 1.8f);
+                if (strained && !breathing.isPlaying) PlayBreath();
+                else if (!strained && breathing.volume <= 0f) breathing.Stop();
                 return;
             }
 
@@ -248,13 +268,40 @@ namespace ProjectMayham.Audio
             if (instance == null || amount <= 0f) return;
             instance.player = stats;
             instance.controller = movement;
+            if (instance.field) return;
             if (sprinting) instance.sprintCost += amount / stats.StaminaCap;
             else if (stats.Stamina <= stats.StaminaCap * LowStaminaFraction) instance.PlayBreath();
         }
 
         private void PlayBreath()
         {
-            if (!breathing.isPlaying) breathing.PlayOneShot(clips.heavyBreathing, 0.65f);
+            if (breathing.isPlaying || clips.heavyBreathing == null) return;
+            if (!field) breathing.volume = 1f;
+            breathing.PlayOneShot(clips.heavyBreathing, field ? 0.85f : 0.65f);
+        }
+
+        public static void WeaponGrip()
+        {
+            if (instance != null && instance.clips.weaponGrip != null)
+                instance.playerFoley.PlayOneShot(instance.clips.weaponGrip, 0.55f);
+        }
+
+        public static void LockpickFailed()
+        {
+            if (instance == null) return;
+            var clips = instance.clips;
+            if (clips.lockRattle != null) instance.playerFoley.PlayOneShot(clips.lockRattle, 0.8f);
+
+            var locale = UnityEngine.Localization.Settings.LocalizationSettings.SelectedLocale;
+            var voice = locale?.Identifier.Code == ProjectMayham.Localization.GameText.English
+                ? clips.lockpickMissEn : clips.lockpickMissRu;
+            if (voice != null) instance.playerEffects.PlayOneShot(voice, 0.65f);
+        }
+
+        public static void WeaponRattle()
+        {
+            if (instance != null && instance.clips.weaponRattle != null)
+                instance.playerFoley.PlayOneShot(instance.clips.weaponRattle, 0.48f);
         }
 
         public static void MonsterHurt(Vector2 position)
@@ -267,22 +314,38 @@ namespace ProjectMayham.Audio
             if (instance != null) instance.PlayMonster(position, instance.clips.monsterVoices, 0.7f);
         }
 
-        private void PlayMonster(Vector2 position, AudioClip[] choices, float gain)
+        public static void MonsterListening(Vector2 position)
+        {
+            if (instance != null)
+                instance.PlayMonster(position, instance.clips.monsterVoices, 0.40f, 0.77f, 10f, true);
+        }
+
+        private void PlayMonster(Vector2 position, AudioClip[] choices, float gain, float pitch = 1f,
+            float audibleDistance = MonsterAudibleDistance, bool muffledByWalls = false)
         {
             if (player == null) player = FindFirstObjectByType<PlayerStats>();
-            if (player == null) return;
+            if (player == null || player.IsDead || choices == null || choices.Length == 0) return;
 
-            Vector2 delta = Offset(player.transform.position, position);
+            Vector2 from = player.transform.position;
+            Vector2 delta = Offset(from, position);
             float distance = delta.magnitude;
-            if (distance >= MonsterAudibleDistance) return;
+            if (distance >= audibleDistance) return;
 
             var clip = Pick(choices);
+            if (clip == null) return;
             var source = CreateSource("Monster voice", clips.effectsBus, persistent: false);
             source.panStereo = Mathf.Clamp(delta.x / 8f, -0.85f, 0.85f);
-            source.volume = gain * (1f - distance / MonsterAudibleDistance);
+            source.volume = gain * (1f - distance / audibleDistance);
+            source.pitch = pitch;
+            if (muffledByWalls && Physics2D.Linecast(from, from + delta, obstacleMask))
+            {
+                source.volume *= 0.40f;
+                source.panStereo *= 0.45f;
+                source.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 1200f;
+            }
             source.clip = clip;
             source.Play();
-            Destroy(source.gameObject, clip.length + 0.1f);
+            Destroy(source.gameObject, clip.length / pitch + 0.1f);
         }
 
         private static float Distance(Vector2 from, Vector2 to) => Offset(from, to).magnitude;

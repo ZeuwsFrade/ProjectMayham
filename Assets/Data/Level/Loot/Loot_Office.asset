@@ -13,6 +13,10 @@ MonoBehaviour:
   m_Name: Loot_Office
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Level.LootTable
   entries:
+  - item: {fileID: 11400000, guid: e69e624dc5df45a9a0ff88aedccd4252, type: 2}
+    weight: 4
+    minCount: 1
+    maxCount: 2
   - item: {fileID: 11400000, guid: 4ceb3b894e212c542a9dd3f4a336a78e, type: 2}
     weight: 6
     minCount: 1

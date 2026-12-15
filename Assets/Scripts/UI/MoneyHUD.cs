@@ -12,7 +12,13 @@ namespace ProjectMayham.UI
 
         private void Awake()
         {
+            if (FieldHUD.AppliesTo(gameObject.scene))
+            {
+                enabled = false;
+                return;
+            }
             label = UIKit.Label(transform, string.Empty, 34f, TextAlignmentOptions.Right, UIKit.Accent);
+            OfficeTheme.Type(label, true);
             label.gameObject.name = "Money";
             UIKit.Place(label.rectTransform, new Vector2(1f, 1f), new Vector2(-30f, -24f), new Vector2(420f, 50f));
             label.rectTransform.pivot = new Vector2(1f, 1f);
@@ -20,6 +26,7 @@ namespace ProjectMayham.UI
 
         private void OnEnable()
         {
+            if (label == null) return;
             GameSession.MoneyChanged += Show;
             Show(GameSession.Money);
         }

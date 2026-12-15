@@ -83,7 +83,11 @@ namespace ProjectMayham.Player
         public float StaminaCap => cap;
         public float StaminaCapFraction => cap / maxStamina;
         public bool IsExhausted => exhausted;
+        /// <summary>Warn before a sprint runs out, taking the carried load into account.</summary>
+        public bool IsShortOfBreath => exhausted ||
+            stamina <= Mathf.Clamp(sprintDrain * DrainMultiplier(), cap * 0.36f, cap * 0.78f);
         public bool IsRecoveringHealth => recoveringHealth;
+        public bool PassiveHealingPaused { get; set; }
         public bool IsDead => dead;
         public bool CanSprint => !dead && !exhausted && stamina > 0f;
         /// <summary>Hunger, thirst and the call of nature.</summary>
@@ -254,7 +258,7 @@ namespace ProjectMayham.Player
         /// <summary>Health heals slowly and the stamina pays for it: when the stamina is out, the healing stops.</summary>
         private void RegenerateHealth(float dt)
         {
-            if (health >= maxHealth - Epsilon || exhausted || stamina <= 0f)
+            if (PassiveHealingPaused || health >= maxHealth - Epsilon || exhausted || stamina <= 0f)
             {
                 SetRecoveringHealth(false);
                 return;

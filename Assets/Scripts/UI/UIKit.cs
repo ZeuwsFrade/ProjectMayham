@@ -14,14 +14,14 @@ namespace ProjectMayham.UI
     /// </summary>
     public static class UIKit
     {
-        public static readonly Color Dim = new Color(0f, 0f, 0f, 0.65f);
-        public static readonly Color PanelColor = new Color(0.09f, 0.1f, 0.13f, 0.97f);
-        public static readonly Color RowColor = new Color(1f, 1f, 1f, 0.06f);
-        public static readonly Color ButtonColor = new Color(0.22f, 0.3f, 0.42f, 1f);
-        public static readonly Color ButtonHover = new Color(0.3f, 0.42f, 0.58f, 1f);
-        public static readonly Color ButtonDisabled = new Color(0.2f, 0.2f, 0.22f, 0.8f);
-        public static readonly Color Accent = new Color(1f, 0.82f, 0.35f, 1f);
-        public static readonly Color Muted = new Color(1f, 1f, 1f, 0.6f);
+        public static readonly Color Dim = new Color32(17, 26, 36, 180);
+        public static readonly Color PanelColor = OfficeTheme.Panel;
+        public static readonly Color RowColor = OfficeTheme.Row;
+        public static readonly Color ButtonColor = OfficeTheme.Button;
+        public static readonly Color ButtonHover = OfficeTheme.Hover;
+        public static readonly Color ButtonDisabled = new Color32(47, 62, 77, 255);
+        public static readonly Color Accent = OfficeTheme.Amber;
+        public static readonly Color Muted = OfficeTheme.Muted;
         public static readonly Color Bad = new Color(1f, 0.45f, 0.4f, 1f);
 
         public static Canvas NewCanvas(string name, int sortingOrder, Transform parent = null)
@@ -89,33 +89,27 @@ namespace ProjectMayham.UI
             label.text = GameText.Translate(text);
             label.fontSize = size;
             label.alignment = align;
-            label.color = color ?? Color.white;
+            OfficeTheme.Type(label);
+            label.color = color ?? OfficeTheme.Text;
             label.raycastTarget = false;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Ellipsis;
             return label;
         }
 
-        public static Button MakeButton(Transform parent, string text, UnityAction onClick, float fontSize = 24f)
+        public static Button MakeButton(Transform parent, string text, UnityAction onClick, float fontSize = 24f,
+            bool primary = false)
         {
             // The image stays white; the button tints it.
             var image = Panel(parent, "Button", Color.white);
             var button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            var colors = button.colors;
-            colors.normalColor = ButtonColor;
-            colors.highlightedColor = ButtonHover;
-            colors.selectedColor = ButtonColor;
-            colors.pressedColor = ButtonColor * 0.75f;
-            colors.disabledColor = ButtonDisabled;
-            colors.colorMultiplier = 1f;
-            colors.fadeDuration = 0.05f;
-            button.colors = colors;
             if (onClick != null) button.onClick.AddListener(onClick);
 
             var label = Label(image.transform, text, fontSize, TextAlignmentOptions.Center);
             Stretch(label.rectTransform, 4f);
             label.textWrappingMode = TextWrappingModes.NoWrap;
+            OfficeTheme.DressButton(button, primary);
             return button;
         }
 

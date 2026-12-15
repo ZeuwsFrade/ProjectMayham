@@ -177,7 +177,7 @@ namespace ProjectMayham.Tutorial
                 Goals = new[]
                 {
                     new Goal { Text = "Попейте из кулера (удерживайте E)", Check = () => drank },
-                    new Goal { Text = "Сходите в туалет (удерживайте E)", Check = () => relieved },
+                    new Goal { Text = "Сходите в туалет (E, затем пробел в цветной зоне)", Check = () => relieved },
                     new Goal { Text = "Пролезьте через дыру (удерживайте E)", Check = () => reached.Contains(PastHoleZone) },
                     new Goal { Text = "Перелезьте через баррикаду (Пробел)", Check = () => reached.Contains(PastBarricadeZone) },
                     new Goal { Text = "Найдите ключ в ящиках", Check = () => Has(key) || exitOpened },
@@ -213,7 +213,10 @@ namespace ProjectMayham.Tutorial
         /// <summary>The player walked into a <see cref="TutorialZone"/>.</summary>
         public void Reached(string id)
         {
-            if (finished || dying || !reached.Add(id)) return;
+            if (finished || dying) return;
+            if (id == PastGuardZone && (!player.TryGetComponent<PlayerController>(out var controller) || !controller.IsCrouching))
+                return;
+            if (!reached.Add(id)) return;
 
             switch (id)
             {
@@ -227,7 +230,11 @@ namespace ProjectMayham.Tutorial
         private void OnUsed(ConsumableDefinition item)
         {
             if (item.Satiety > 0f) ate = true;
-            if (item == bandage || item.Heal > 0f) bandaged = true;
+            if (item == bandage || item.Heal > 0f)
+            {
+                bandaged = true;
+                player.PassiveHealingPaused = false;
+            }
         }
 
         private void OnDrank(GameObject actor)
@@ -246,17 +253,20 @@ namespace ProjectMayham.Tutorial
 
         private bool HasFood()
         {
-            if (inventory.HeldItem is ConsumableDefinition held && held.Satiety > 0f) return true;
+            if (inventory.InHand(Hand.Left) is ConsumableDefinition left && left.Satiety > 0f) return true;
+            if (inventory.InHand(Hand.Right) is ConsumableDefinition right && right.Satiety > 0f) return true;
             return inventory.Stacks.Any(s => !s.Sealed && s.Item is ConsumableDefinition food && food.Satiety > 0f);
         }
 
-        private bool Has(ItemDefinition item) => item != null && (inventory.HeldItem == item || inventory.CountOf(item) > 0);
+        private bool Has(ItemDefinition item) => item != null && (inventory.HeldCount(item) > 0 || inventory.CountOf(item) > 0);
 
         // ---- stages ----
 
         private void EnterStage(int index, bool save)
         {
             stage = index;
+            // Keep the first bandage usable even if the player takes time to explore.
+            player.PassiveHealingPaused = index == 0 && !bandaged;
             TutorialRun.Checkpoint = index;
             // The game is saved here, so that a death brings the player back to this point as they are now.
             if (save) GameSession.Save();

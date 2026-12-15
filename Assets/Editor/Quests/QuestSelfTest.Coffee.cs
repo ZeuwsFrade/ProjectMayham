@@ -76,7 +76,10 @@ namespace ProjectMayham.EditorTools
                     t.Eq(machine.State.ready, 1, "re-reading state does not brew again");
                     var saved = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(world.Data));
                     DataFieldForCoffee(saved);
-                    second.SendMessage("Start", SendMessageOptions.RequireReceiver);
+                    // SendMessage asserts on inactive behaviours outside Play Mode.
+                    typeof(ShelterModuleSlot).GetMethod("Start",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                        .Invoke(restored, null);
                     var reloaded = restored.Built.GetComponent<CoffeeMachine>();
                     t.Ok(reloaded.State.ready == 1 && reloaded.State.loaded == 2 && reloaded.State.beanUses == 2, "slot and production restore from save");
                     QuestLog.CountRaid();

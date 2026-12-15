@@ -1,8 +1,9 @@
-using ProjectMayham.Localization;
 using System.Collections.Generic;
+using ProjectMayham.Audio;
 using ProjectMayham.Core;
 using ProjectMayham.Interaction;
 using ProjectMayham.Items;
+using ProjectMayham.Localization;
 using ProjectMayham.Player;
 using ProjectMayham.UI;
 using ProjectMayham.Vision;
@@ -73,6 +74,8 @@ namespace ProjectMayham.Combat
         private float bufferedPress = -1f;
         private float messageTimer;
         private bool attackWasHeld;
+        private bool field;
+        private bool playedGrip;
 
         // The swing in progress.
         private bool heavy;
@@ -89,6 +92,7 @@ namespace ProjectMayham.Combat
         public bool IsRaised => phase != MeleePhase.Idle;
         /// <summary>0..1 while a blow is being charged; 1 = the blow will be a heavy one.</summary>
         public float ChargeProgress => phase == MeleePhase.Charging && weapon != null ? Mathf.Clamp01(chargeTime / weapon.ChargeSeconds) : 0f;
+        public bool IsHeavyStrikeReady => ChargeProgress >= 1f && !stats.IsExhausted && stats.Stamina >= weapon.HeavyStaminaCost;
         /// <summary>Durability left in the weapon, 0..1 (1 when there is none or it does not wear out).</summary>
         public float DurabilityFraction => WeaponWear.Fraction(weapon);
         /// <summary>Why the last blow did not happen, or what happened to the weapon. Empty when there is nothing to tell.</summary>
@@ -102,6 +106,7 @@ namespace ProjectMayham.Combat
             climber = GetComponent<PlayerClimber>();
             heldView = GetComponent<HeldItemView>();
             body = GetComponent<Rigidbody2D>();
+            field = FieldHUD.AppliesTo(gameObject.scene);
             aimAction = inputActions.FindAction("Player/Aim", true);
             attackAction = inputActions.FindAction("Player/Attack", true);
 
@@ -251,6 +256,7 @@ namespace ProjectMayham.Combat
             breakAfterSwing = false;
             struck.Clear();
             Enter(MeleePhase.Swinging);
+            if (field && DurabilityFraction < FieldHUD.WornWeapon) GameAudio.WeaponRattle();
 
             Vector2 direction = new Vector2(Mathf.Cos(centerAngle * Mathf.Deg2Rad), Mathf.Sin(centerAngle * Mathf.Deg2Rad));
             CombatEvents.RaiseSwingStarted(new SwingEvent { Attacker = gameObject, Weapon = weapon, Position = origin, Direction = direction, Heavy = heavy });
@@ -342,6 +348,7 @@ namespace ProjectMayham.Combat
             });
 
             if (WeaponWear.Wear(weapon, weapon.WearPerHit(heavy))) breakAfterSwing = true;
+            else if (field && heldView != null) heldView.RefreshWeaponWear();
         }
 
         private void Break()
@@ -412,6 +419,7 @@ namespace ProjectMayham.Combat
 
         private void ShowPose()
         {
+            if (phase != MeleePhase.Charging) playedGrip = false;
             if (phase == MeleePhase.Idle) return;
 
             Vector2 origin = body.position;
@@ -426,11 +434,23 @@ namespace ProjectMayham.Combat
             {
                 case MeleePhase.Charging:
                 {
-                    float pull = Mathf.Lerp(restRelative, -1.2f, ChargeProgress);
-                    // At full charge the weapon trembles: it is ready.
-                    if (ChargeProgress >= 1f) pull += Mathf.Sin(Time.unscaledTime * 55f) * 0.04f;
+                    float charge = ChargeProgress;
+                    bool ready = field ? IsHeavyStrikeReady : charge >= 1f;
+                    float pull = Mathf.Lerp(restRelative, -1.2f, charge);
+                    if (ready)
+                    {
+                        if (field)
+                        {
+                            // The weapon settles slightly back as the hands tighten their grip.
+                            pull -= 0.20f;
+                            if (!playedGrip) GameAudio.WeaponGrip();
+                            playedGrip = true;
+                        }
+                        else pull += Mathf.Sin(Time.unscaledTime * 55f) * 0.04f;
+                    }
                     worldAngle = aimAngle + next * pull * weapon.ArcOf(false) * 0.5f;
-                    visual.ShowReach(origin, aimAngle, weapon.ArcOf(ChargeProgress >= 1f), weapon.Range, 0.12f + 0.3f * ChargeProgress, ChargeProgress >= 1f);
+                    if (field) visual.Hide();
+                    else visual.ShowReach(origin, aimAngle, weapon.ArcOf(ready), weapon.Range, 0.12f + 0.3f * charge, ready);
                     break;
                 }
                 case MeleePhase.Swinging:
@@ -448,7 +468,8 @@ namespace ProjectMayham.Combat
                 }
                 default:
                     worldAngle = aimAngle + next * restRelative * weapon.ArcOf(false) * 0.5f;
-                    if (showArc) visual.ShowReach(origin, aimAngle, weapon.Arc, weapon.Range, 0.12f, false);
+                    if (showArc && !field) visual.ShowReach(origin, aimAngle, weapon.Arc, weapon.Range, 0.12f, false);
+                    else visual.Hide();
                     break;
             }
 

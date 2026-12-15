@@ -20,3 +20,7 @@ MonoBehaviour:
   minStacks: 1
   maxStacks: 3
   roomLootChance: 0.3
+  lockedChance: 0.4
+  lockedLoot: {fileID: 11400000, guid: 3ac3a8b143204f19803755f9de24879c, type: 2}
+  lockedStacks: 4
+  lockSeconds: 8

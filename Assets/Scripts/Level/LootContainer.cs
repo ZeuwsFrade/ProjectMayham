@@ -1,5 +1,7 @@
 using ProjectMayham.Localization;
 using System.Linq;
+using ProjectMayham.Audio;
+using ProjectMayham.Combat;
 using ProjectMayham.Interaction;
 using ProjectMayham.Items;
 using ProjectMayham.Player;
@@ -16,6 +18,9 @@ namespace ProjectMayham.Level
     /// </summary>
     public class LootContainer : MonoBehaviour, IInteractable
     {
+        public const string LockpickId = "Paperclip";
+        private const float LockFailureNoiseRadius = 11f;
+
         // A storage never refuses a thing for its weight.
         private const float NoWeightLimit = 100000f;
         // For a container that was given no profile.
@@ -31,6 +36,7 @@ namespace ProjectMayham.Level
         private float lookTimer;
         private float searchTimer;
 
+        public bool IsLocked { get; private set; }
         public LootContainerProfile Profile => profile;
         public string Title => profile != null ? profile.Title : name;
 
@@ -84,6 +90,7 @@ namespace ProjectMayham.Level
         {
             get
             {
+                if (IsLocked) return GameText.Format("Вскрыть: {0}", Title);
                 // Before the first look nobody knows whether there is anything inside.
                 if (!IsSearched) return GameText.Format("Обыскать: {0}", Title);
                 return Inventory.Stacks.Count > 0 ? GameText.Format("Открыть: {0}", Title) : GameText.Format("{0} (пусто)", Title);
@@ -99,7 +106,37 @@ namespace ProjectMayham.Level
         public bool CanInteract(GameObject actor) =>
             !actor.TryGetComponent<PlayerController>(out var controller) || !controller.MovementLocked;
 
-        public void Interact(GameObject actor) => SearchWindow.Open(actor, this);
+        public void Interact(GameObject actor)
+        {
+            if (actor == null || !CanInteract(actor)) return;
+            if (!IsLocked)
+            {
+                SearchWindow.Open(actor, this);
+                return;
+            }
+
+            var pick = ItemDatabase.Find(LockpickId);
+            if (!actor.TryGetComponent<GridInventory>(out var backpack) || backpack.CountOf(pick) == 0)
+            {
+                ScreenNote.Show("Нужна скрепка", 2f);
+                return;
+            }
+
+            ReactionWindow.Begin(actor, this, profile.LockSeconds, true,
+                () => FinishLockpick(actor, backpack, pick),
+                () =>
+                {
+                    GameAudio.LockpickFailed();
+                    Noise.Emit(Position, LockFailureNoiseRadius, actor);
+                });
+        }
+
+        private void FinishLockpick(GameObject actor, GridInventory backpack, ItemDefinition pick)
+        {
+            if (!IsLocked || backpack == null || backpack.RemoveItems(pick, 1) != 1) return;
+            IsLocked = false;
+            SearchWindow.Open(actor, this);
+        }
 
         /// <summary>Empties the container and puts in what its profile rolls for this raid, all of it not found yet.</summary>
         public int Fill(System.Random rng, LootTable roomLoot = null, RaidZone? zone = null)
@@ -110,10 +147,12 @@ namespace ProjectMayham.Level
             lookedIn = false;
             lookTimer = 0f;
             searchTimer = 0f;
+            IsLocked = zone.HasValue && profile != null && profile.RollLock(rng);
             if (profile == null) return 0;
 
             int placed = 0;
-            foreach (var (item, count) in profile.Roll(rng, roomLoot, zone))
+            var contents = IsLocked ? profile.RollLockedLoot(rng) : profile.Roll(rng, roomLoot, zone);
+            foreach (var (item, count) in contents)
             {
                 // What does not fit (a mop in a bin) is simply not there.
                 if (grid.AddSealed(item, count) != null) placed++;
@@ -145,6 +184,7 @@ namespace ProjectMayham.Level
         /// </summary>
         public void Open()
         {
+            if (IsLocked) return;
             opened = true;
             if (LookSeconds <= 0f) lookedIn = true;
         }
@@ -152,6 +192,7 @@ namespace ProjectMayham.Level
         /// <summary>Goes on searching for <paramref name="deltaTime"/> seconds. Returns how many things were found.</summary>
         public int Search(float deltaTime)
         {
+            if (IsLocked) return 0;
             // The first look: what is inside, and whether anything is, shows only after it.
             if (!lookedIn)
             {

@@ -1078,6 +1078,23 @@ namespace ProjectMayham.EditorTools
             if (prefab == null) { Debug.LogWarning($"RoomFactory: prefab {prop} not found"); return; }
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             instance.transform.localPosition = new Vector3(x, y, 0f);
+            FitRoomCollider(instance);
+        }
+
+        // Room layouts reserve whole tiles. Enlarged furniture artwork must not close adjacent aisles.
+        public static bool FitRoomCollider(GameObject prop)
+        {
+            if (!Specs.TryGetValue(prop.name, out var spec) || !spec.Blocks ||
+                !prop.TryGetComponent<BoxCollider2D>(out var box) || box.isTrigger) return false;
+
+            var scale = prop.transform.lossyScale;
+            var size = box.size;
+            size.x = Mathf.Min(size.x, spec.W / Mathf.Abs(scale.x) - 2f * Mathf.Abs(box.offset.x));
+            size.y = Mathf.Min(size.y, spec.H / Mathf.Abs(scale.y) - 2f * Mathf.Abs(box.offset.y));
+            if (size == box.size || size.x <= 0f || size.y <= 0f) return false;
+            box.size = size;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(box);
+            return true;
         }
 
         // ---- loot and library ----

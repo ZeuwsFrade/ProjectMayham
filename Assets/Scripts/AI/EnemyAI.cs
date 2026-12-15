@@ -62,6 +62,7 @@ namespace ProjectMayham.AI
         private EnemyState state = EnemyState.Patrol;
         private float voiceTimer;
         private float stateTime;
+        private float listenRemaining;
         private float senseTimer;
 
         // What it knows about the player.
@@ -128,6 +129,7 @@ namespace ProjectMayham.AI
         protected Vector2 LastKnown => lastKnown;
         protected float DistanceToPlayer => distanceToPlayer;
         protected float StateTime => stateTime;
+        protected virtual float ListeningPause => 0f;
         /// <summary>The last blow is far enough behind for a new one.</summary>
         protected bool AttackReady => attackCooldown <= 0f;
         /// <summary>Whom the current (or last) attack is for.</summary>
@@ -442,6 +444,17 @@ namespace ProjectMayham.AI
                     EnterChase(true);
                     return;
                 }
+            }
+
+            if (listenRemaining > 0f)
+            {
+                listenRemaining -= dt;
+                if (listenRemaining > 0f)
+                {
+                    motor.LookAt(investigate);
+                    return;
+                }
+                motor.LookForward();
             }
 
             if (!searching)
@@ -810,9 +823,20 @@ namespace ProjectMayham.AI
             state = next;
             stateTime = 0f;
             hasHeard = false;
+            listenRemaining = 0f;
 
             switch (next)
             {
+                case EnemyState.Suspicious:
+                    if (previous == EnemyState.Patrol && ListeningPause > 0f)
+                    {
+                        listenRemaining = ListeningPause;
+                        motor.Stop();
+                        motor.LookAt(investigate);
+                        GameAudio.MonsterListening(transform.position);
+                        ScheduleVoice();
+                    }
+                    break;
                 case EnemyState.Attack:
                     EnterAttack();
                     break;

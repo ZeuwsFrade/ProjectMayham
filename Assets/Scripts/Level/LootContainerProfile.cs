@@ -31,7 +31,24 @@ namespace ProjectMayham.Level
         [Tooltip("Chance that a container with loot also gets one thing from the loot table of the room it stands in.")]
         [SerializeField, Range(0f, 1f)] private float roomLootChance = 0.3f;
 
+        [Header("Locks")]
+        [SerializeField, Range(0f, 1f)] private float lockedChance;
+        [SerializeField] private LootTable lockedLoot;
+        [SerializeField, Min(1)] private int lockedStacks = 4;
+        [SerializeField, Min(1f)] private float lockSeconds = 8f;
+
         public string Title => GameText.Translate(title);
+        public float LockSeconds => Mathf.Max(1f, lockSeconds);
+
+        public bool RollLock(System.Random rng) =>
+            lockedLoot != null && lockedChance > 0f && rng.NextDouble() < lockedChance;
+
+        public List<(ItemDefinition item, int count)> RollLockedLoot(System.Random rng)
+        {
+            var result = new List<(ItemDefinition item, int count)>(lockedStacks);
+            for (int i = 0; i < lockedStacks; i++) AddRoll(result, lockedLoot, rng, null);
+            return result;
+        }
         public Vector2Int GridSize => new Vector2Int(Mathf.Max(1, gridSize.x), Mathf.Max(1, gridSize.y));
         public float SecondsPerItem => Mathf.Max(0.05f, secondsPerItem);
         public float LookSeconds => Mathf.Max(0f, lookSeconds);

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ItemDatabase
   m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Items.ItemDatabase
   items:
+  - {fileID: 11400000, guid: e69e624dc5df45a9a0ff88aedccd4252, type: 2}
   - {fileID: 11400000, guid: ba25532fc727b2f4a9f13ef08c865fee, type: 2}
   - {fileID: 11400000, guid: fa502e6337d2b98418f01336a3b0295f, type: 2}
   - {fileID: 11400000, guid: 70df99506542deb4794bdbbab2abefca, type: 2}

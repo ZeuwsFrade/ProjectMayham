@@ -59,7 +59,8 @@ namespace ProjectMayham.UI
         /// <summary>Opens the container for whoever is searching it.</summary>
         public static void Open(GameObject actor, LootContainer container)
         {
-            if (actor == null || container == null || !actor.TryGetComponent<GridInventory>(out var backpack)) return;
+            if (actor == null || container == null || container.IsLocked
+                || !actor.TryGetComponent<GridInventory>(out var backpack)) return;
 
             var window = Get<SearchWindow>();
             if (window.IsOpen) return;

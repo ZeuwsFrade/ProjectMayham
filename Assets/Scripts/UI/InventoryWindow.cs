@@ -1,6 +1,7 @@
 using ProjectMayham.Localization;
 using System.Collections.Generic;
 using System.Linq;
+using ProjectMayham.Combat;
 using ProjectMayham.Core;
 using ProjectMayham.Interaction;
 using ProjectMayham.Items;
@@ -29,14 +30,14 @@ namespace ProjectMayham.UI
     /// </summary>
     public class InventoryWindow : MonoBehaviour
     {
-        private static readonly Color ItemColor = new Color(0.17f, 0.21f, 0.25f, 0.96f);
-        private static readonly Color SelectedColor = new Color(1f, 0.82f, 0.35f, 1f);
+        private static readonly Color ItemColor = OfficeTheme.Button;
+        private static readonly Color SelectedColor = OfficeTheme.Steel;
         private static readonly Color ValidColor = new Color(0.3f, 0.9f, 0.4f, 0.4f);
         private static readonly Color MergeColor = new Color(0.35f, 0.7f, 1f, 0.45f);
         private static readonly Color InvalidColor = new Color(0.95f, 0.3f, 0.3f, 0.4f);
         private static readonly Color OverloadedColor = new Color(1f, 0.7f, 0.25f, 1f);
-        private static readonly Color HandsIdle = new Color(0f, 0f, 0f, 0.6f);
-        private static readonly Color ActiveHandIdle = new Color(0.42f, 0.33f, 0.1f, 0.8f);
+        private static readonly Color HandsIdle = OfficeTheme.Ink;
+        private static readonly Color ActiveHandIdle = OfficeTheme.Edge;
         private static readonly Color SecondHandIcon = new Color(1f, 1f, 1f, 0.4f);
 
         [Header("References")]
@@ -92,7 +93,12 @@ namespace ProjectMayham.UI
         private const float Gap = 24f;
         private const float LabelHeight = 26f;
         private const float SlotSpacing = 12f;
-        private const float BottomRoom = 90f;
+        private const float HeaderHeight = 60f;
+        private const float ContentTop = HeaderHeight + SlotSpacing;
+        private const float HintHeight = 84f;
+        private const float HintPadding = 16f;
+        private const float BottomRoom = HintPadding + HintHeight + SlotSpacing;
+        private const float ConditionRoom = 72f;
 
         private class SlotView
         {
@@ -115,8 +121,12 @@ namespace ProjectMayham.UI
         }
 
         private readonly List<HandView> handViews = new List<HandView>();
-        private Color titleColor = Color.white;
+        private Color titleColor = OfficeTheme.Text;
+        private bool themeApplied;
         private PlayerEquipment equipment;
+        private PlayerStats conditionStats;
+        private TMP_Text conditionLabel;
+        private float nextConditionRefresh;
         private RectTransform cellsRoot;
         private RectTransform handsLabel;
         private Vector2Int laidOut;
@@ -136,6 +146,7 @@ namespace ProjectMayham.UI
         private void OnEnable()
         {
             if (inventory == null) return;
+            if (!themeApplied) ApplyTheme();
             inventory.Changed += OnInventoryChanged;
             inventory.SelectedStackChanged += OnInventoryChanged;
             inventory.HeldChanged += OnInventoryChanged;
@@ -145,7 +156,29 @@ namespace ProjectMayham.UI
             highlights.Clear();
             highlights.Add(highlight);
             highlight.enabled = false;
+            if (weightHud != null && FieldHUD.AppliesTo(gameObject.scene)) weightHud.enabled = false;
             RefreshWeight();
+        }
+
+        private void ApplyTheme()
+        {
+            themeApplied = true;
+            if (window.TryGetComponent<Image>(out var surface))
+                OfficeTheme.Frame(surface, OfficeTheme.Panel);
+            foreach (var label in window.GetComponentsInChildren<TMP_Text>(true))
+            {
+                OfficeTheme.Type(label, label != infoLabel);
+                label.color = label == infoLabel ? OfficeTheme.Muted : OfficeTheme.Text;
+            }
+            var title = window.Find("Title")?.GetComponent<TMP_Text>();
+            if (title != null) OfficeTheme.Header(window, HeaderHeight, title);
+            if (splitPanel.TryGetComponent<Image>(out var splitSurface))
+                OfficeTheme.Frame(splitSurface, OfficeTheme.Panel);
+            foreach (var button in new[] { splitMinus, splitPlus, splitOk, splitCancel })
+                if (button != null && button.TryGetComponent<Image>(out var face))
+                    face.color = OfficeTheme.Button;
+
+            OfficeTheme.Type(weightHud, true);
         }
 
         private void OnDisable()
@@ -189,6 +222,7 @@ namespace ProjectMayham.UI
                 }
             }
             if (!IsOpen) return;
+            if (conditionLabel != null && Time.unscaledTime >= nextConditionRefresh) RefreshCondition();
 
             var mouse = Mouse.current;
             if (mouse == null) return;
@@ -234,7 +268,11 @@ namespace ProjectMayham.UI
                 if (marqueeRoot != null) marqueeRoot.gameObject.SetActive(false);
             }
             window.gameObject.SetActive(open);
-            if (open) Rebuild();
+            if (open)
+            {
+                Rebuild();
+                if (conditionLabel != null) RefreshCondition();
+            }
         }
 
         // ---- pointer helpers ----
@@ -951,6 +989,7 @@ namespace ProjectMayham.UI
             if (cellsRoot == null) cellsRoot = grid.Find("Cells") as RectTransform;
             if (handsLabel == null) handsLabel = window.Find("HandsLabel") as RectTransform;
 
+            grid.anchoredPosition = new Vector2(grid.anchoredPosition.x, -ContentTop);
             grid.sizeDelta = new Vector2(size.x, size.y) * cellSize;
             if (cellsRoot != null && cellsRoot.childCount > 0)
             {
@@ -966,12 +1005,13 @@ namespace ProjectMayham.UI
                     int x = i % size.x, y = i / size.x;
                     cell.name = $"Cell {x},{y}";
                     cell.anchoredPosition = new Vector2(x * cellSize + 1f, -(y * cellSize + 1f));
+                    if (cell.TryGetComponent<Image>(out var cellImage)) cellImage.color = OfficeTheme.Row;
                 }
             }
 
             // The hands right of the grid, what is worn right of the hands.
             float column = grid.anchoredPosition.x + size.x * cellSize + Gap;
-            float top = handsLabel != null ? handsLabel.anchoredPosition.y : handsSlot.anchoredPosition.y + LabelHeight;
+            const float top = -ContentTop;
             if (handsLabel != null) handsLabel.anchoredPosition = new Vector2(column, top);
             handsSlot.anchoredPosition = new Vector2(column, top - LabelHeight);
 
@@ -996,7 +1036,27 @@ namespace ProjectMayham.UI
             }
 
             float gridBottom = -grid.anchoredPosition.y + size.y * cellSize;
-            window.sizeDelta = new Vector2(slotsX + SlotSize + Gap, Mathf.Max(gridBottom, lowest) + BottomRoom);
+            if (conditionLabel == null && FieldHUD.AppliesTo(gameObject.scene) && inventory.TryGetComponent(out conditionStats))
+            {
+                conditionLabel = UIKit.Label(window, string.Empty, 17f, TextAlignmentOptions.MidlineLeft, new Color(0.89f, 0.85f, 0.75f));
+                conditionLabel.gameObject.name = "PlayerCondition";
+                var rect = conditionLabel.rectTransform;
+                rect.anchorMin = new Vector2(0f, 0f);
+                rect.anchorMax = new Vector2(1f, 0f);
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = new Vector2(0f, BottomRoom);
+                rect.sizeDelta = new Vector2(-48f, 66f);
+            }
+
+            var hint = infoLabel.rectTransform;
+            hint.anchoredPosition = new Vector2(0f, HintPadding);
+            hint.sizeDelta = new Vector2(-2f * Gap, HintHeight);
+            infoLabel.enableAutoSizing = true;
+            infoLabel.fontSizeMin = 16f;
+            infoLabel.fontSizeMax = 20f;
+
+            float conditionRoom = conditionLabel != null ? ConditionRoom : 0f;
+            window.sizeDelta = new Vector2(slotsX + SlotSize + Gap, Mathf.Max(gridBottom, lowest) + BottomRoom + conditionRoom);
             splitPanel.anchoredPosition = grid.anchoredPosition + new Vector2(size.x * cellSize * 0.5f, -size.y * cellSize * 0.5f);
         }
 
@@ -1108,7 +1168,7 @@ namespace ProjectMayham.UI
 
             var frame = NewRect("Frame", root).gameObject.AddComponent<Image>();
             Stretch(frame.rectTransform, 0f);
-            frame.color = selected ? SelectedColor : new Color(0f, 0f, 0f, 0.6f);
+            frame.color = selected ? SelectedColor : OfficeTheme.Ink;
             frame.raycastTarget = false;
 
             var back = NewRect("Background", root).gameObject.AddComponent<Image>();
@@ -1167,9 +1227,32 @@ namespace ProjectMayham.UI
         private void RefreshWeight()
         {
             string text = GameText.Format("Вес {0:0.#} / {1:0.#} кг", inventory.TotalWeight, inventory.MaxWeight);
-            var color = inventory.IsOverloaded ? OverloadedColor : Color.white;
+            var color = inventory.IsOverloaded ? OverloadedColor : (Color)OfficeTheme.Text;
             if (weightLabel != null) { weightLabel.text = text; weightLabel.color = color; }
             if (weightHud != null) { weightHud.text = text; weightHud.color = color; }
+        }
+
+        private void RefreshCondition()
+        {
+            nextConditionRefresh = Time.unscaledTime + 0.25f;
+            var needs = conditionStats.Needs;
+            string wounds = conditionStats.HealthFraction <= FieldHUD.CriticalHealth ? "Серьёзное ранение" :
+                conditionStats.HealthFraction <= FieldHUD.WoundedHealth ? "Есть раны" : "Самочувствие в норме";
+            string breath = conditionStats.IsExhausted ? "Нужно отдышаться" :
+                conditionStats.IsShortOfBreath ? "Дыхание сбивается" : "Дыхание ровное";
+            string hunger = needs.Hunger >= FieldHUD.NeedUrgent ? "Сильный голод" :
+                needs.Hunger >= FieldHUD.NeedWarning ? "Хочется есть" : "Сыт";
+            string thirst = needs.Thirst >= FieldHUD.NeedUrgent ? "Мучает жажда" :
+                needs.Thirst >= FieldHUD.NeedWarning ? "Сухость во рту" : "Жажды нет";
+            string nature = needs.NatureCall >= needs.NatureThreshold ? "Нужен туалет" : string.Empty;
+            string wear = inventory.HeldItem is WeaponDefinition weapon && WeaponWear.Fraction(weapon) < FieldHUD.WornWeapon
+                ? $"  ·  {GameText.Translate("Оружие сильно изношено")}" : string.Empty;
+            string currency = GameText.Format("{0} $", GameSession.Money);
+            string natureText = nature.Length == 0 ? string.Empty : $"  ·  {GameText.Translate(nature)}";
+
+            conditionLabel.text =
+                $"{GameText.Translate(wounds)}  ·  {GameText.Translate(breath)}{wear}\n" +
+                $"{GameText.Translate(hunger)}  ·  {GameText.Translate(thirst)}{natureText}  ·  {currency}";
         }
     }
 }

@@ -37,15 +37,20 @@ namespace ProjectMayham.Tutorial
         {
             var canvas = UIKit.NewCanvas("TutorialCanvas", 45, transform);
 
-            goalsPanel = UIKit.Panel(canvas.transform, "Goals", new Color(0f, 0f, 0f, 0.55f)).rectTransform;
+            var goalsCard = UIKit.Panel(canvas.transform, "Goals", OfficeTheme.Panel);
+            OfficeTheme.Frame(goalsCard, OfficeTheme.Panel);
+            goalsPanel = goalsCard.rectTransform;
             // Under the money in the corner.
             UIKit.Place(goalsPanel, new Vector2(1f, 1f), new Vector2(-24f, -90f), new Vector2(560f, 100f));
             Stack(goalsPanel, 6f, new RectOffset(20, 20, 14, 16));
 
-            stageLabel = UIKit.Label(goalsPanel, string.Empty, 28f, TextAlignmentOptions.Left, UIKit.Accent);
+            stageLabel = UIKit.Label(goalsPanel, string.Empty, 28f, TextAlignmentOptions.Left, OfficeTheme.Steel);
+            OfficeTheme.Type(stageLabel, true);
 
             // Low in the middle, above what is in the hands, growing upwards: clear of the goals and of the player.
-            var hint = UIKit.Panel(canvas.transform, "Hint", new Color(0.09f, 0.1f, 0.13f, 0.92f)).rectTransform;
+            var hintCard = UIKit.Panel(canvas.transform, "Hint", OfficeTheme.Panel);
+            OfficeTheme.Frame(hintCard, OfficeTheme.Panel);
+            var hint = hintCard.rectTransform;
             UIKit.Place(hint, new Vector2(0.5f, 0f), new Vector2(0f, 300f), new Vector2(1000f, 80f));
             Stack(hint, 0f, new RectOffset(28, 28, 16, 18));
             hintLabel = UIKit.Label(hint, string.Empty, 28f, TextAlignmentOptions.Center);

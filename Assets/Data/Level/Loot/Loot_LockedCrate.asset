@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 272f4a2fa420ad7408765b0043e68184, type: 3}
+  m_Name: Loot_LockedCrate
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectMayham.Level.LootTable
+  entries:
+  - item: {fileID: 11400000, guid: 6a54ee52855061740a1c062f41574129, type: 2}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 11400000, guid: fa502e6337d2b98418f01336a3b0295f, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 0327d8b2eb32f814c8e91590a9edb8b9, type: 2}
+    weight: 3
+    minCount: 1
+    maxCount: 2
+  - item: {fileID: 11400000, guid: 2a31e6a5d4fd3df4ab452becb0a1220a, type: 2}
+    weight: 3
+    minCount: 8
+    maxCount: 15
+  - item: {fileID: 11400000, guid: e5b559268d3bb3e4b98648505e1ca828, type: 2}
+    weight: 1
+    minCount: 1
+    maxCount: 1

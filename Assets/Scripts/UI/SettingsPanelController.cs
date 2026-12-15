@@ -24,10 +24,16 @@ namespace ProjectMayham.UI
         [SerializeField] private Button closeButton;
 
         private readonly List<Resolution> _resolutions = new List<Resolution>();
+        private UnityEngine.UI.Button fieldCuesButton;
 
         private void Awake()
         {
-            if (closeButton != null) closeButton.onClick.AddListener(OnCloseClicked);
+            if (closeButton != null)
+            {
+                closeButton.onClick.AddListener(OnCloseClicked);
+                BuildFieldCuesRow();
+                ApplyTheme((RectTransform)closeButton.transform.parent);
+            }
             if (masterVolumeSlider != null) masterVolumeSlider.onValueChanged.AddListener(OnMasterVolumeChanged);
             if (musicVolumeSlider != null) musicVolumeSlider.onValueChanged.AddListener(OnMusicVolumeChanged);
             if (effectsVolumeSlider != null) effectsVolumeSlider.onValueChanged.AddListener(OnEffectsVolumeChanged);
@@ -40,6 +46,100 @@ namespace ProjectMayham.UI
             LoadVolumeSettings();
             PopulateLanguageOptions();
             PopulateResolutionOptions();
+            RefreshFieldCues();
+        }
+
+        private void BuildFieldCuesRow()
+        {
+            var close = (RectTransform)closeButton.transform;
+            var panel = (RectTransform)close.parent;
+            var layout = panel.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            const float rowHeight = 48f;
+            fieldCuesButton = UIKit.MakeButton(panel, string.Empty, ToggleFieldCues, 25f);
+            fieldCuesButton.gameObject.name = "FieldTextCues";
+            fieldCuesButton.transform.SetSiblingIndex(close.GetSiblingIndex());
+            fieldCuesButton.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = rowHeight;
+            panel.sizeDelta += Vector2.up * (rowHeight + layout.spacing);
+        }
+
+        private void ApplyTheme(RectTransform panel)
+        {
+            if (panel.TryGetComponent<UnityEngine.UI.Image>(out var surface))
+                OfficeTheme.Frame(surface, OfficeTheme.Panel);
+            if (transform.Find("DimBackground") is RectTransform dim &&
+                dim.TryGetComponent<UnityEngine.UI.Image>(out var dimImage))
+                dimImage.color = UIKit.Dim;
+
+            foreach (var label in panel.GetComponentsInChildren<TMP_Text>(true))
+            {
+                bool heading = label.name is "AudioHeading" or "DisplayHeading" or "SettingsTitleText";
+                OfficeTheme.Type(label, heading || label.name == "Value");
+                label.color = heading ? OfficeTheme.Steel : OfficeTheme.Text;
+            }
+
+            var title = panel.Find("SettingsTitleText")?.GetComponent<TMP_Text>();
+            if (title != null)
+                OfficeTheme.Header(panel, 90f, title);
+            OfficeTheme.DressButton(closeButton);
+
+            foreach (var image in panel.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                switch (image.name)
+                {
+                    case "Divider":
+                        image.color = OfficeTheme.Edge;
+                        break;
+                    case "Background":
+                    case "Item Background":
+                        image.color = OfficeTheme.Ink;
+                        break;
+                    case "Template":
+                        image.color = OfficeTheme.Panel;
+                        break;
+                    case "Fill":
+                    case "Handle":
+                    case "Item Checkmark":
+                        image.color = OfficeTheme.Steel;
+                        break;
+                    case "Arrow":
+                        image.enabled = false;
+                        for (int step = 0; step < 3; step++)
+                        {
+                            var pixelRow = UIKit.Panel(image.transform, "ArrowStep", OfficeTheme.Text);
+                            pixelRow.raycastTarget = false;
+                            UIKit.Place(pixelRow.rectTransform, new Vector2(0.5f, 0.5f),
+                                new Vector2(0f, 3f - step * 3f), new Vector2(15f - step * 5f, 3f));
+                        }
+                        break;
+                }
+            }
+
+            foreach (var dropdown in panel.GetComponentsInChildren<TMP_Dropdown>(true))
+            {
+                if (dropdown.targetGraphic is not UnityEngine.UI.Image face) continue;
+                face.sprite = null;
+                face.type = UnityEngine.UI.Image.Type.Simple;
+                face.color = Color.white;
+                var colors = dropdown.colors;
+                colors.normalColor = OfficeTheme.Button;
+                colors.highlightedColor = colors.selectedColor = OfficeTheme.Hover;
+                colors.pressedColor = OfficeTheme.Ink;
+                colors.disabledColor = UIKit.ButtonDisabled;
+                dropdown.colors = colors;
+            }
+        }
+
+        private void ToggleFieldCues()
+        {
+            FieldHUD.TextCues = !FieldHUD.TextCues;
+            PlayerPrefs.Save();
+            RefreshFieldCues();
+        }
+
+        private void RefreshFieldCues()
+        {
+            if (fieldCuesButton == null) return;
+            UIKit.SetButtonText(fieldCuesButton, FieldHUD.TextCues ? "Текстовые сигналы · вкл." : "Текстовые сигналы · выкл.");
         }
 
         private void LoadVolumeSettings()
@@ -123,6 +223,7 @@ namespace ProjectMayham.UI
             LocalizationSettings.SelectedLocale = locale;
             PlayerPrefs.SetString(GameText.LocalePreference, code);
             PlayerPrefs.Save();
+            RefreshFieldCues();
         }
 
         public void OnResolutionChanged(int index)

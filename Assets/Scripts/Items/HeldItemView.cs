@@ -1,4 +1,6 @@
+using ProjectMayham.Combat;
 using ProjectMayham.Localization;
+using ProjectMayham.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,6 +26,7 @@ namespace ProjectMayham.Items
         private SpriteRenderer rightView;
         private SpriteRenderer leftView;
         private SpriteRenderer posedView;
+        private bool showWear;
 
         /// <summary>
         /// Puts the thing in use (the active hand's, or the two-handed one) at a place in the world instead of in the
@@ -58,6 +61,7 @@ namespace ProjectMayham.Items
         private void Awake()
         {
             inventory = GetComponent<GridInventory>();
+            showWear = FieldHUD.AppliesTo(gameObject.scene);
             rightView = MakeView("HeldItem");
             leftView = MakeView("HeldItemLeft");
             inventory.DropOutside = DropOnFloor;
@@ -107,6 +111,20 @@ namespace ProjectMayham.Items
             posedView = null;
             Show(rightView, inventory.InHand(Hand.Right), false);
             Show(leftView, inventory.HoldsTwoHanded ? null : inventory.InHand(Hand.Left), true);
+            if (showWear) RefreshWeaponWear();
+        }
+
+        internal void RefreshWeaponWear()
+        {
+            ApplyWear(rightView, inventory.InHand(Hand.Right));
+            ApplyWear(leftView, inventory.InHand(Hand.Left));
+        }
+
+        private static void ApplyWear(SpriteRenderer view, ItemDefinition item)
+        {
+            float durability = item is WeaponDefinition weapon ? WeaponWear.Fraction(weapon) : 1f;
+            view.color = Color.Lerp(new Color(0.61f, 0.44f, 0.35f), Color.white,
+                Mathf.InverseLerp(FieldHUD.WornWeapon, 0.70f, durability));
         }
 
         private void Show(SpriteRenderer view, ItemDefinition item, bool mirrored)

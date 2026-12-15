@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace ProjectMayham.UI
 {
-    /// <summary>A small Yes/No window. Esc counts as "No".</summary>
+    /// <summary>A small Yes/No window. Esc dismisses a choice without selecting either action.</summary>
     public class ConfirmDialog : ModalWindow
     {
         private TMP_Text titleLabel;
@@ -40,12 +40,15 @@ namespace ProjectMayham.UI
             var dim = UIKit.Panel(canvas.transform, "Dim", UIKit.Dim);
             UIKit.Stretch(dim.rectTransform);
 
-            var panel = UIKit.Panel(dim.transform, "Panel", UIKit.PanelColor).rectTransform;
+            var surface = UIKit.Panel(dim.transform, "Panel", UIKit.PanelColor);
+            OfficeTheme.Frame(surface, OfficeTheme.Panel);
+            var panel = surface.rectTransform;
             UIKit.Place(panel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760f, 340f));
 
-            titleLabel = UIKit.Label(panel, string.Empty, 40f, TextAlignmentOptions.Center, UIKit.Accent);
-            UIKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(700f, 60f));
+            titleLabel = UIKit.Label(panel, string.Empty, 36f, TextAlignmentOptions.Center);
+            UIKit.Place(titleLabel.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -5f), new Vector2(700f, 70f));
             titleLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+            OfficeTheme.Header(panel, 80f, titleLabel);
 
             messageLabel = UIKit.Label(panel, string.Empty, 28f, TextAlignmentOptions.Center);
             UIKit.Place(messageLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(680f, 130f));
@@ -86,7 +89,16 @@ namespace ProjectMayham.UI
             callback?.Invoke();
         }
 
-        // Esc is "No"; a notice has no "No", so there Esc means "OK".
-        protected override void OnCancel() => Answer(!noButton.activeSelf);
+        protected override void OnCancel()
+        {
+            if (!noButton.activeSelf)
+            {
+                Answer(true);
+                return;
+            }
+
+            onYes = onNo = null;
+            Close();
+        }
     }
 }

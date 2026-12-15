@@ -49,14 +49,17 @@ namespace ProjectMayham.UI
         protected override void Build(Canvas canvas)
         {
             UIKit.Stretch(UIKit.Panel(canvas.transform, "PauseDim", UIKit.Dim).rectTransform);
-            card = UIKit.Panel(canvas.transform, "PauseCard", UIKit.PanelColor).rectTransform;
+            var surface = UIKit.Panel(canvas.transform, "PauseCard", UIKit.PanelColor);
+            OfficeTheme.Frame(surface, OfficeTheme.Panel);
+            card = surface.rectTransform;
             var center = new Vector2(0.5f, 0.5f);
             UIKit.Place(card, center, Vector2.zero, new Vector2(480f, raid == null ? 304f : 368f));
 
-            title = UIKit.Label(card, "Пауза", 40f, TextAlignmentOptions.Center, UIKit.Accent);
+            title = UIKit.Label(card, "Пауза", 34f, TextAlignmentOptions.Center);
             var top = new Vector2(0.5f, 1f);
-            UIKit.Place(title.rectTransform, top, new Vector2(0f, -24f), new Vector2(416f, 52f));
-            resumeButton = AddButton("Продолжить", Close, -94f);
+            UIKit.Place(title.rectTransform, top, new Vector2(0f, -5f), new Vector2(416f, 58f));
+            OfficeTheme.Header(card, 68f, title);
+            resumeButton = AddButton("Продолжить", Close, -94f, primary: true);
             settingsButton = AddButton("Настройки", OpenSettings, -158f);
             mainMenuButton = AddButton("Главное меню", () => ConfirmLeave(true), -222f);
             if (raid != null)
@@ -79,9 +82,9 @@ namespace ProjectMayham.UI
             settingsButton.interactable = settings != null;
         }
 
-        private Button AddButton(string text, UnityEngine.Events.UnityAction action, float offset)
+        private Button AddButton(string text, UnityEngine.Events.UnityAction action, float offset, bool primary = false)
         {
-            var button = UIKit.MakeButton(card, text, action, 28f);
+            var button = UIKit.MakeButton(card, text, action, 28f, primary);
             UIKit.Place((RectTransform)button.transform, new Vector2(0.5f, 1f), new Vector2(0f, offset), new Vector2(392f, 52f));
             return button;
         }

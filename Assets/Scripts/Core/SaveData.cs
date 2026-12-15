@@ -74,6 +74,8 @@ namespace ProjectMayham.Core
         public const string DefaultPlayerName = "Тайлер";
 
         public int version = CurrentVersion;
+        // Zero also covers saves made before tutorial checkpoints were persisted.
+        public int tutorialStage;
         public string playerName = DefaultPlayerName;
         public int money = 25;
         /// <summary>Health the player returns with; negative means "full" (a new game, or after death).</summary>

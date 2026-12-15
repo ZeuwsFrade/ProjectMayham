@@ -23,15 +23,29 @@ namespace ProjectMayham.UI
         private void Start()
         {
             if (interactor != null) climber = interactor.GetComponent<PlayerClimber>();
+            OfficeTheme.Type(label, true);
+            if (label != null)
+            {
+                label.color = OfficeTheme.Text;
+                label.richText = true;
+                label.raycastTarget = false;
+            }
         }
 
         private void Update()
         {
             string text = BuildText();
-            if (text == shown) return;
+            if (label == null || text == shown) return;
             shown = text;
-            label.text = text;
+            if (string.IsNullOrEmpty(text))
+                label.text = string.Empty;
+            else if (text.StartsWith("[E] "))
+                label.text = "<mark=#56738C padding=\"7,7,5,5\"> E </mark>  " + Badge(text.Substring(4));
+            else
+                label.text = Badge(text);
         }
+
+        private static string Badge(string text) => $"<mark=#1C2633F6 padding=\"9,9,5,5\">{text}</mark>";
 
         private string BuildText()
         {

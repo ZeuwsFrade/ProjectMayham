@@ -2102,63 +2102,228 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879943
-    m_Localized: "Paused"
+    m_Localized: Paused
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879944
-    m_Localized: "Main menu"
+    m_Localized: Main menu
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879945
-    m_Localized: "Abandon raid"
+    m_Localized: Abandon raid
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879946
-    m_Localized: "Abandon the raid?"
+    m_Localized: Abandon the raid?
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879947
-    m_Localized: "Return to the main menu?"
+    m_Localized: Return to the main menu?
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879948
-    m_Localized: "Your game will be saved."
+    m_Localized: Your game will be saved.
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879949
-    m_Localized: "You will lose all carried gear and quest progress from this raid. Your stash and progress from earlier raids are kept."
+    m_Localized: You will lose all carried gear and quest progress from this raid.
+      Your stash and progress from earlier raids are kept.
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879950
-    m_Localized: "Extraction direction"
+    m_Localized: Extraction direction
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879951
-    m_Localized: "Compass: {0}s"
+    m_Localized: 'Compass: {0}s'
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879952
-    m_Localized: "[O] Locate extraction"
+    m_Localized: '[O] Locate extraction'
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879953
-    m_Localized: "Read exit sign"
+    m_Localized: Read exit sign
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879954
-    m_Localized: "Kill enemies"
+    m_Localized: Kill enemies
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879955
-    m_Localized: "Zone 1 · Outer offices"
+    m_Localized: "Zone 1 \xB7 Outer offices"
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879956
-    m_Localized: "Zone 2 · High-risk sector"
+    m_Localized: "Zone 2 \xB7 High-risk sector"
     m_Metadata:
       m_Items: []
   - m_Id: 2013100879957
-    m_Localized: "Zone 3 · Deep sector"
+    m_Localized: "Zone 3 \xB7 Deep sector"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879958
+    m_Localized: This wound is deep. I need a bandage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879959
+    m_Localized: I need to catch my breath.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879960
+    m_Localized: I can breathe easier now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879961
+    m_Localized: I'm getting short of breath.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879962
+    m_Localized: I need to find a toilet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879963
+    m_Localized: I can't hold it much longer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879964
+    m_Localized: My mouth is dry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879965
+    m_Localized: I'm desperate for a drink.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879966
+    m_Localized: My stomach is aching with hunger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879967
+    m_Localized: My legs feel weak from hunger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879968
+    m_Localized: Severely wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879969
+    m_Localized: Wounded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879970
+    m_Localized: Feeling well
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879971
+    m_Localized: Out of breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879972
+    m_Localized: Short of breath
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879973
+    m_Localized: Breathing steadily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879974
+    m_Localized: Very hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879975
+    m_Localized: Hungry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879976
+    m_Localized: Fed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879977
+    m_Localized: Very thirsty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879978
+    m_Localized: Dry mouth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879979
+    m_Localized: Hydrated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879980
+    m_Localized: Need a toilet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879981
+    m_Localized: Weapon badly worn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879982
+    m_Localized: Heavy strike ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879983
+    m_Localized: "Text cues \xB7 on"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879984
+    m_Localized: "Text cues \xB7 off"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879985
+    m_Localized: Paperclip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879986
+    m_Localized: 'Pick lock: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879987
+    m_Localized: A paperclip is needed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879988
+    m_Localized: Picking the lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879989
+    m_Localized: Use toilet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879990
+    m_Localized: "Space \xB7 Stop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879991
+    m_Localized: "Esc \xB7 Cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879992
+    m_Localized: Stop the pointer in a colored zone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879993
+    m_Localized: Great success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879994
+    m_Localized: Success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879995
+    m_Localized: Damn! The lock rattled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879996
+    m_Localized: "Miss \xB7 more time needed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2013100879997
+    m_Localized: Get ready to press Space
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10700164828868608
+    m_Localized: Starting a new game will overwrite your current save. Continue?
     m_Metadata:
       m_Items: []
   references:

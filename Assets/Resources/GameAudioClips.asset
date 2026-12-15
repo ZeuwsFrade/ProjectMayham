@@ -29,6 +29,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 8e4967b82db30c34a9c9e984af94f6f1, type: 3}
   playerHurt: {fileID: 8300000, guid: 673a4c928e1b61c4899f2f15418d8b72, type: 3}
   heavyBreathing: {fileID: 8300000, guid: f7832c37af2cb2a479e4c35d495fc9db, type: 3}
+  weaponGrip: {fileID: 8300000, guid: ede772a3dbff02b48a47783b8049a074, type: 3}
+  weaponRattle: {fileID: 8300000, guid: 42c6a7a2196c0af448e1fda8b98e4d53, type: 3}
+  lockRattle: {fileID: 8300000, guid: 209edb9921b2ac34696f16f445b22010, type: 3}
+  lockpickMissRu: {fileID: 8300000, guid: 0f72320dde4c4a5e8a29e8d0578886c7, type: 3}
+  lockpickMissEn: {fileID: 8300000, guid: c6430c750f49423288b034c437095ba7, type: 3}
   monsterHurt:
   - {fileID: 8300000, guid: eb1c2e5192bcdec4287ea694f8f35964, type: 3}
   - {fileID: 8300000, guid: bfea323f3fbd8644283bbf478054c90a, type: 3}

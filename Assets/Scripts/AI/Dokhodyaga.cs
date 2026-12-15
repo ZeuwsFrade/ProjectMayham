@@ -15,6 +15,7 @@ namespace ProjectMayham.AI
 
         private float slotAngle;
         private float slotTimer;
+        protected override float ListeningPause => 0.28f;
 
         protected override Vector2 ChaseDestination(Vector2 playerPosition, bool visible)
         {

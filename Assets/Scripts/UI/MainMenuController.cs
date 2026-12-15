@@ -14,6 +14,7 @@ namespace ProjectMayham.UI
 
         private void Awake()
         {
+            MainMenuPresentation.Apply(transform, settingsPanel, newGameButton, loadGameButton, settingsButton, quitButton);
             if (newGameButton != null) newGameButton.onClick.AddListener(OnNewGameClicked);
             if (loadGameButton != null)
             {
@@ -26,6 +27,17 @@ namespace ProjectMayham.UI
 
         // A new game starts with a fresh save, in the tutorial or (skipping it) straight in the shelter.
         public void OnNewGameClicked()
+        {
+            if (!GameSession.HasSave)
+            {
+                ChooseTutorial();
+                return;
+            }
+
+            ConfirmDialog.Ask("Новая игра", "Новая игра заменит текущее сохранение. Продолжить?", ChooseTutorial);
+        }
+
+        private static void ChooseTutorial()
         {
             ConfirmDialog.Ask(
                 "Новая игра",
@@ -42,6 +54,11 @@ namespace ProjectMayham.UI
         public void OnLoadGameClicked()
         {
             if (!GameSession.Load()) return;
+            if (GameSession.Data.tutorialStage > 0)
+            {
+                SceneLoader.Load(SceneLoader.Tutorial, "Обучение", save: false);
+                return;
+            }
             SceneLoader.Load(SceneLoader.Shelter, "Убежище", save: false);
         }
 

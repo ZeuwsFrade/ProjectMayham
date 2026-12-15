@@ -1,4 +1,6 @@
 using ProjectMayham.Combat;
+using ProjectMayham.Core;
+using ProjectMayham.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,9 +30,16 @@ namespace ProjectMayham.UI
         private RectTransform chargeFill;
         private Image chargeImage;
         private TMP_Text messageLabel;
+        private bool field;
 
         private void Awake()
         {
+            field = FieldHUD.AppliesTo(gameObject.scene);
+            messageLabel = UIKit.Label(transform, string.Empty, 30f, TextAlignmentOptions.Center, UIKit.Bad);
+            messageLabel.gameObject.name = "CombatMessage";
+            UIKit.Place(messageLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -170f), new Vector2(700f, 44f));
+            if (field) return;
+
             panel = UIKit.Rect("CombatPanel", transform);
             UIKit.Place(panel, new Vector2(0.5f, 0f), new Vector2(0f, bottomOffset), new Vector2(420f, 90f));
 
@@ -43,9 +52,7 @@ namespace ProjectMayham.UI
             chargeFill = MakeBar("Charge", new Vector2(0f, -58f), 260f, 10f, out chargeImage);
             chargeFrame = (RectTransform)chargeFill.parent;
 
-            messageLabel = UIKit.Label(transform, string.Empty, 30f, TextAlignmentOptions.Center, UIKit.Bad);
-            messageLabel.gameObject.name = "CombatMessage";
-            UIKit.Place(messageLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -170f), new Vector2(700f, 44f));
+            messageLabel.transform.SetAsLastSibling();
         }
 
         // A thin bar: a dark frame and a fill that grows from the left by its right anchor.
@@ -70,8 +77,17 @@ namespace ProjectMayham.UI
             if (combat == null)
             {
                 combat = FindFirstObjectByType<MeleeCombat>();
-                panel.gameObject.SetActive(false);
+                if (panel != null) panel.gameObject.SetActive(false);
                 messageLabel.text = string.Empty;
+                return;
+            }
+
+            if (field)
+            {
+                string message = combat.Message;
+                bool ready = combat.IsHeavyStrikeReady && FieldHUD.TextCues;
+                messageLabel.text = ModalState.IsOpen || SceneLoader.IsLoading ? string.Empty :
+                    ready && message.Length == 0 ? GameText.Translate("Тяжёлый удар готов") : message;
                 return;
             }
 

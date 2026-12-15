@@ -11433,6 +11433,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -11557,6 +11561,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 657768456856838145, guid: 830f172230d4a494bb5d47397abe07cb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 8269172263630195675, guid: 830f172230d4a494bb5d47397abe07cb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 28.5
@@ -11867,6 +11875,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -11991,6 +12003,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -12115,6 +12131,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -12549,6 +12569,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -12611,6 +12635,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -13169,6 +13197,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -13231,6 +13263,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -13851,6 +13887,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -14347,6 +14387,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -14471,6 +14515,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 657768456856838145, guid: 830f172230d4a494bb5d47397abe07cb, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 8269172263630195675, guid: 830f172230d4a494bb5d47397abe07cb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.5
@@ -14843,6 +14891,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet
@@ -14905,6 +14957,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4287902753558847266}
     m_Modifications:
+    - target: {fileID: 5689640307661876555, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7692308
+      objectReference: {fileID: 0}
     - target: {fileID: 6651842962631877046, guid: 438ef76eb6b55374488057b6cdc9fed9, type: 3}
       propertyPath: m_Name
       value: Wide-Filing-Cabinet

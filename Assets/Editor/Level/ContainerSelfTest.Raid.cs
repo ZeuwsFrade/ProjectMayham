@@ -45,6 +45,7 @@ namespace ProjectMayham.EditorTools
             try
             {
                 int total = 0, withLoot = 0;
+                float expectedWithLoot = 0f;
                 var signatures = new HashSet<string>();
                 for (int n = 1; n <= RaidSeeds; n++)
                 {
@@ -61,6 +62,13 @@ namespace ProjectMayham.EditorTools
                     t.Eq(generator.QuestContainers.Count, 0, $"seed {seed}: nothing is hidden without demands");
                     total += generator.Containers.Count;
                     withLoot += generator.Containers.Count(c => c.HiddenCount > 0);
+                    foreach (var room in generator.Rooms)
+                    foreach (var container in room.Instance.GetComponentsInChildren<LootContainer>())
+                    {
+                        if (container.Profile == null) continue;
+                        float empty = container.Profile.EmptyChance * (room.Zone == RaidZone.Deep ? 0.5f : 1f);
+                        expectedWithLoot += container.IsLocked ? 1f : 1f - empty;
+                    }
 
                     generator.Generate(seed);
                     t.Eq(Signature(generator), plain, $"seed {seed}: the same seed fills the containers the same way");
@@ -99,7 +107,9 @@ namespace ProjectMayham.EditorTools
                 BlueprintChecks(t, generator, folder);
 
                 float share = total > 0 ? withLoot / (float)total : 0f;
-                t.Ok(share > 0.24f && share < 0.4f, $"about a third of the containers hold something (got {share:0.00} of {total})");
+                float expectedShare = total > 0 ? expectedWithLoot / total : 0f;
+                t.Ok(Mathf.Abs(share - expectedShare) < 0.08f,
+                    $"loot share matches raid zones and locks (got {share:0.00}, expected {expectedShare:0.00})");
                 t.Ok(signatures.Count > 1, "different seeds fill the containers differently");
             }
             finally
@@ -165,7 +175,7 @@ namespace ProjectMayham.EditorTools
         }
 
         private static string Signature(RaidGenerator generator) =>
-            string.Join("|", generator.Containers.Select(c => Contents(c.Inventory)));
+            string.Join("|", generator.Containers.Select(c => $"{c.IsLocked}:{Contents(c.Inventory)}"));
 
         private static int CountIn(RaidGenerator generator, ItemDefinition item) =>
             generator.Containers.Sum(c => c.Inventory.Stacks.Where(s => s.Item == item).Sum(s => s.Count));

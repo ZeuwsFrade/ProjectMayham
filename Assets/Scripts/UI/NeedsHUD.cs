@@ -7,9 +7,8 @@ using UnityEngine.UI;
 namespace ProjectMayham.UI
 {
     /// <summary>
-    /// Hunger, thirst and the call of nature as three thin bars under the health and stamina bars, the progress of
-    /// eating at the bottom of the screen and the messages of the needs. Built from code when the player appears
-    /// (<see cref="PlayerNeeds"/> adds it), so no scene has to be changed. A bar is full when the need is at its worst.
+    /// Needs gauges in the shelter and feedback for the result and progress of using an item.
+    /// The field HUD takes over condition feedback during a raid and the tutorial.
     /// </summary>
     public class NeedsHUD : MonoBehaviour
     {
@@ -49,6 +48,7 @@ namespace ProjectMayham.UI
         private TMP_Text notice;
         private float noticeTimer;
         private string shownUse;
+        private bool field;
 
         private void Start()
         {
@@ -60,12 +60,20 @@ namespace ProjectMayham.UI
             var canvas = UIKit.NewCanvas("NeedsHUD", 40, transform);
             canvas.GetComponent<GraphicRaycaster>().enabled = false;
 
-            hunger.title = "Голод"; hunger.color = hungerColor;
-            thirst.title = "Жажда"; thirst.color = thirstColor;
-            nature.title = "Зов природы"; nature.color = natureColor;
-            BuildRow(canvas.transform, hunger, 0);
-            BuildRow(canvas.transform, thirst, 1);
-            BuildRow(canvas.transform, nature, 2);
+            field = FieldHUD.AppliesTo(gameObject.scene);
+            if (field)
+            {
+                gameObject.AddComponent<FieldHUD>();
+            }
+            else
+            {
+                hunger.title = "Голод"; hunger.color = hungerColor;
+                thirst.title = "Жажда"; thirst.color = thirstColor;
+                nature.title = "Зов природы"; nature.color = natureColor;
+                BuildRow(canvas.transform, hunger, 0);
+                BuildRow(canvas.transform, thirst, 1);
+                BuildRow(canvas.transform, nature, 2);
+            }
             BuildUse(canvas.transform);
 
             notice = UIKit.Label(canvas.transform, string.Empty, 30f, TextAlignmentOptions.Center, UIKit.Accent);
@@ -123,9 +131,12 @@ namespace ProjectMayham.UI
         {
             if (needs == null) return;
 
-            Show(hunger, needs.Hunger, false);
-            Show(thirst, needs.Thirst, false);
-            Show(nature, needs.NatureCall, needs.NatureCall >= needs.NatureThreshold);
+            if (!field)
+            {
+                Show(hunger, needs.Hunger, false);
+                Show(thirst, needs.Thirst, false);
+                Show(nature, needs.NatureCall, needs.NatureCall >= needs.NatureThreshold);
+            }
             ShowUse();
 
             if (noticeTimer > 0f)
